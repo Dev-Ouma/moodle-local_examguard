@@ -11,6 +11,21 @@ device and browser with no app to install.
   `\core\hook\output\before_footer_html_generation` hook)
 - **Privacy:** stores no personal data
 
+## Quick install (frontend ZIP)
+
+Download the installable ZIP and install it like any other Moodle plugin:
+
+- **Download:** [`examguard.zip` (latest release)](https://github.com/Dev-Ouma/moodle-local_examguard/releases/latest/download/examguard.zip)
+  — or browse all releases at
+  [github.com/Dev-Ouma/moodle-local_examguard/releases](https://github.com/Dev-Ouma/moodle-local_examguard/releases).
+- In Moodle: **Site administration → Plugins → Install plugins → Install
+  plugin from ZIP file**, choose `examguard.zip`, then **Install plugin from
+  the ZIP file → Continue → Upgrade Moodle database now**.
+
+The ZIP has a single top-level `examguard/` folder, so Moodle extracts it to
+`local/examguard` automatically. For manual/server install see
+[End-to-end: install on a brand-new Moodle](#end-to-end-install-on-a-brand-new-moodle).
+
 ---
 
 ## Who is exempt
