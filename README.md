@@ -52,7 +52,13 @@ Text inputs (`input`, `textarea`, and `[contenteditable="true"]`) keep
 `user-select: text`, so students can still type, select and edit their own
 answers.
 
-Built-in guardable page types:
+Rich-text editors (TinyMCE / Atto) render their editable area inside a
+same-origin `<iframe>` with its own document, which page-level listeners do
+not reach. The plugin also attaches clipboard blockers inside each editor
+iframe (blocking copy/cut/paste/right-click there, while still allowing
+typing and selection), re-attaching as editors load.
+
+Guarded pages, per activity:
 
 | Pagetype | Page |
 |---|---|
@@ -61,7 +67,17 @@ Built-in guardable page types:
 | `mod-assign-view` | Assignment landing / view page |
 | `mod-assign-editsubmission` | Assignment online-text editor |
 
-You can also guard any other page by its pagetype (see **Settings** below).
+## Turning it on or off
+
+The guard is controlled **per activity**, in each quiz's or assignment's
+own settings form: **Edit settings → Exam Guard → Enable Exam Guard**
+(Yes/No). It defaults to **Yes**, so every quiz and assignment is protected
+unless a teacher switches it off.
+
+A site administrator can also disable the whole plugin at once with the
+site-wide master switch (**Site administration → Plugins → Local plugins →
+Exam Guard → Enable Exam Guard site-wide**). When that master switch is off,
+no activity is guarded regardless of its own setting.
 
 ---
 
@@ -145,18 +161,16 @@ If your PHP OPcache has `opcache.validate_timestamps=0`, also reload PHP-FPM
 
 ### 6. Configure it
 
-Go to **Site administration → Plugins → Local plugins → Exam Guard** and set:
+Protection is **on by default** for every quiz and assignment — nothing to
+configure to get started. To change it:
 
-- **Enable guard** — master on/off switch. Default **on**.
-- **Guarded page types** — tick the built-in page types to protect. All four
-  are ticked by default.
-- **Extra page types** — any other pagetype to guard, one per line or
-  comma-separated, e.g. `mod-lesson-view`. To find a page's pagetype, open
-  that page and read the `id` of its `<body>` element (in the browser: right
-  on a teacher account, or View Source) and drop the leading `page-` — so
-  `<body id="page-mod-lesson-view">` means the pagetype is `mod-lesson-view`.
+- **Per activity:** edit the quiz or assignment → **Exam Guard → Enable Exam
+  Guard** (Yes/No) → Save.
+- **Site-wide master switch:** **Site administration → Plugins → Local
+  plugins → Exam Guard → Enable Exam Guard site-wide**. Turn this off to
+  disable the plugin everywhere at once.
 
-Save. Changes take effect immediately (purge caches if you don't see them).
+Changes take effect immediately (purge caches if you don't see them).
 
 ### 7. Test it end-to-end
 

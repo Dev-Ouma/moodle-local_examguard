@@ -22,46 +22,24 @@ class footer {
         'mod-assign-view',
     ];
 
-    /** Page types guarded by default (used before the admin saves settings). */
-    const DEFAULTS = [
-        'mod-quiz-attempt',
-        'mod-quiz-summary',
-        'mod-assign-editsubmission',
-        'mod-assign-view',
-    ];
+    /** Activity modules that can be guarded. */
+    const MODS = ['quiz', 'assign'];
 
     /**
-     * Pagetypes the admin has enabled: the checked built-in ones plus any
-     * custom pagetypes typed into the "extra pagetypes" setting.
-     *
-     * @return string[]
+     * Is the guard switched on for this course module? Defaults to on when the
+     * activity has no stored row yet (new/pre-existing activities are guarded
+     * until a teacher turns it off in the activity settings).
      */
-    public static function guarded_pagetypes(): array {
-        $raw = get_config('local_examguard', 'pagetypes');
-        if ($raw === false || $raw === null) {
-            $builtin = self::DEFAULTS; // Not yet configured: guard the defaults.
-        } else if ($raw === '') {
-            $builtin = []; // Admin explicitly unchecked everything.
-        } else {
-            $builtin = array_intersect(explode(',', $raw), self::AVAILABLE);
-        }
-
-        // Extra/custom pagetypes, one per line or comma-separated.
-        $extra = [];
-        $extraraw = (string) get_config('local_examguard', 'extrapagetypes');
-        if (trim($extraraw) !== '') {
-            foreach (preg_split('/[\s,]+/', $extraraw, -1, PREG_SPLIT_NO_EMPTY) as $pt) {
-                $extra[] = trim($pt);
-            }
-        }
-
-        return array_values(array_unique(array_merge($builtin, $extra)));
+    public static function enabled_for_cm(int $cmid): bool {
+        global $DB;
+        $val = $DB->get_field('local_examguard', 'enabled', ['cmid' => $cmid]);
+        return $val === false ? true : (bool) $val;
     }
 
     public static function inject(\core\hook\output\before_footer_html_generation $hook): void {
         global $PAGE;
 
-        // Master switch: default on (true) until the admin turns it off.
+        // Site-wide master switch: default on (true) until the admin turns it off.
         if (get_config('local_examguard', 'enabled') === '0') {
             return;
         }
@@ -75,7 +53,17 @@ class footer {
         if ($pagetype === null || $pagetype === '') {
             return;
         }
-        if (!in_array($pagetype, self::guarded_pagetypes(), true)) {
+        if (!in_array($pagetype, self::AVAILABLE, true)) {
+            return;
+        }
+
+        // Only guard a real quiz/assign activity, and only when the teacher has
+        // the per-activity toggle switched on for it.
+        $cm = $PAGE->cm;
+        if (!$cm || !in_array($cm->modname, self::MODS, true)) {
+            return;
+        }
+        if (!self::enabled_for_cm((int) $cm->id)) {
             return;
         }
 
