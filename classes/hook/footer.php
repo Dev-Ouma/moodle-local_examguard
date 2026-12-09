@@ -94,21 +94,53 @@ class footer {
         $js = <<<'JS'
 (function () {
   var block = function (e) { e.preventDefault(); e.stopPropagation(); return false; };
-  ['contextmenu', 'copy', 'cut', 'paste', 'selectstart', 'dragstart'].forEach(function (ev) {
-    document.addEventListener(ev, block, { capture: true });
-  });
-  // Block keyboard copy/paste/cut/select-all/print/save/view-source.
-  document.addEventListener('keydown', function (e) {
-    var k = (e.key || '').toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'a', 'p', 's', 'u'].indexOf(k) !== -1) {
-      return block(e);
+  var clipEvents = ['contextmenu', 'copy', 'cut', 'paste', 'dragstart'];
+
+  // Guard one document. mode 'full' (page body) also blocks text selection and
+  // extra shortcuts; mode 'clip' (rich-text editor iframe) blocks only
+  // clipboard actions so students can still type, select and edit answers.
+  var guardDoc = function (doc, mode) {
+    if (!doc || doc.__examguard) { return; }
+    doc.__examguard = 1;
+    clipEvents.forEach(function (ev) { doc.addEventListener(ev, block, { capture: true }); });
+    if (mode === 'full') {
+      doc.addEventListener('selectstart', block, { capture: true });
     }
-  }, { capture: true });
-  // Suppress the touch long-press selection/callout menu on mobile.
+    doc.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      var keys = (mode === 'full') ? ['c', 'x', 'v', 'a', 'p', 's', 'u'] : ['c', 'x', 'v'];
+      if ((e.ctrlKey || e.metaKey) && keys.indexOf(k) !== -1) { return block(e); }
+    }, { capture: true });
+  };
+
+  guardDoc(document, 'full');
+
   var style = document.createElement('style');
   style.textContent = 'body{-webkit-touch-callout:none;-webkit-user-select:none;-ms-user-select:none;user-select:none;}'
     + 'input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;}';
   document.head.appendChild(style);
+
+  // Rich-text editors (TinyMCE/Atto) render their editable area inside a
+  // same-origin iframe with its own document, which page-level listeners do
+  // not reach. Guard each iframe document too, now and as they load.
+  var scan = function () {
+    var frames = document.getElementsByTagName('iframe');
+    for (var i = 0; i < frames.length; i++) {
+      (function (f) {
+        try { guardDoc(f.contentDocument, 'clip'); } catch (err) { /* cross-origin */ }
+        if (!f.__examguardbound) {
+          f.__examguardbound = 1;
+          f.addEventListener('load', function () {
+            try { if (f.contentDocument) { f.contentDocument.__examguard = 0; guardDoc(f.contentDocument, 'clip'); } } catch (err) {}
+          });
+        }
+      })(frames[i]);
+    }
+  };
+  scan();
+  try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (err) {}
+  // Fallback poll for editors that initialise late, for ~10s.
+  var n = 0, iv = setInterval(function () { scan(); if (++n > 20) { clearInterval(iv); } }, 500);
 })();
 JS;
         return \html_writer::script($js);
