@@ -25,6 +25,16 @@ phone camera, browser devtools, disabling JavaScript, or reader mode. For
 real lockdown use Safe Exam Browser (`quizaccess_seb`) — but SEB is
 desktop/iPad only, not universal across phones.
 
+## Settings
+
+Site administration → Plugins → Local plugins → Exam Guard:
+
+- **Enable guard** — master on/off (default on).
+- **Guarded page types** — tick which built-in page types are guarded.
+- **Extra page types** — free text for any other pagetype, one per line or
+  comma-separated (e.g. `mod-lesson-view`). Find a page's type from the id
+  of its `<body>` element, with the leading `page-` removed.
+
 ## Install
 
 Copy this directory to `<moodleroot>/local/examguard` (on Moodle 5.x with

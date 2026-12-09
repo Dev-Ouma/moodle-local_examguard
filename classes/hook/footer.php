@@ -8,21 +8,63 @@ defined('MOODLE_INTERNAL') || die();
 class footer {
 
     /**
-     * Page types where the guard is active.
+     * All page types the admin may choose to guard. Keys are Moodle
+     * pagetypes; values are the lang-string keys describing them.
      * - mod-quiz-attempt    : student answering a quiz
      * - mod-quiz-summary     : quiz summary before submit
      * - mod-assign-editsubmission : student typing an online-text assignment
      * - mod-assign-view      : assignment landing/view page
      */
-    const GUARDED = [
+    const AVAILABLE = [
         'mod-quiz-attempt',
         'mod-quiz-summary',
         'mod-assign-editsubmission',
         'mod-assign-view',
     ];
 
+    /** Page types guarded by default (used before the admin saves settings). */
+    const DEFAULTS = [
+        'mod-quiz-attempt',
+        'mod-quiz-summary',
+        'mod-assign-editsubmission',
+        'mod-assign-view',
+    ];
+
+    /**
+     * Pagetypes the admin has enabled: the checked built-in ones plus any
+     * custom pagetypes typed into the "extra pagetypes" setting.
+     *
+     * @return string[]
+     */
+    public static function guarded_pagetypes(): array {
+        $raw = get_config('local_examguard', 'pagetypes');
+        if ($raw === false || $raw === null) {
+            $builtin = self::DEFAULTS; // Not yet configured: guard the defaults.
+        } else if ($raw === '') {
+            $builtin = []; // Admin explicitly unchecked everything.
+        } else {
+            $builtin = array_intersect(explode(',', $raw), self::AVAILABLE);
+        }
+
+        // Extra/custom pagetypes, one per line or comma-separated.
+        $extra = [];
+        $extraraw = (string) get_config('local_examguard', 'extrapagetypes');
+        if (trim($extraraw) !== '') {
+            foreach (preg_split('/[\s,]+/', $extraraw, -1, PREG_SPLIT_NO_EMPTY) as $pt) {
+                $extra[] = trim($pt);
+            }
+        }
+
+        return array_values(array_unique(array_merge($builtin, $extra)));
+    }
+
     public static function inject(\core\hook\output\before_footer_html_generation $hook): void {
         global $PAGE;
+
+        // Master switch: default on (true) until the admin turns it off.
+        if (get_config('local_examguard', 'enabled') === '0') {
+            return;
+        }
 
         if (!isset($PAGE)) {
             return;
@@ -33,7 +75,7 @@ class footer {
         if ($pagetype === null || $pagetype === '') {
             return;
         }
-        if (!in_array($pagetype, self::GUARDED, true)) {
+        if (!in_array($pagetype, self::guarded_pagetypes(), true)) {
             return;
         }
 
