@@ -81,6 +81,79 @@ no activity is guarded regardless of its own setting.
 
 ---
 
+## How to use
+
+### For teachers — protect a quiz or assignment
+
+1. Open the course and turn editing on.
+2. Create or edit the quiz/assignment, then open **Settings** (or **Edit
+   settings** from the activity's gear menu).
+3. Scroll to the **AntiCopyPaste** section.
+4. Set **Enable AntiCopyPaste** to **Yes** to protect it, or **No** to allow
+   normal copy/paste. New activities default to **Yes**.
+   - Click the **`?`** help icon beside the field for a popup explaining
+     exactly what it blocks and its limitations.
+5. **Save and display** / **Save and return to course**.
+
+That is all. Students in that activity can no longer right-click, select,
+copy, cut or paste on the quiz attempt/summary or the assignment
+view/submission editor. They can still type and edit their answers.
+
+To check it is working, open the activity in a **student** account (see
+*Verify it works* below) — the setting has no visible effect on your own
+teacher view, because teachers are exempt by design.
+
+### For administrators — site-wide control
+
+- **Kill switch:** **Site administration → Plugins → Local plugins →
+  AntiCopyPaste**. Untick **Enable AntiCopyPaste site-wide** to disable the
+  plugin everywhere at once (overrides every activity's own setting). Tick it
+  again to restore per-activity behaviour.
+- **Nothing else to configure site-wide** — protection is decided per
+  activity by teachers.
+
+### Choosing who is exempt (roles)
+
+Exemption is the capability **`local/examguard:bypass`**, allowed by default
+for **editing teacher**, **non-editing teacher** and **manager**. Students do
+not have it, so they are guarded.
+
+To change who is exempt:
+
+1. **Site administration → Users → Permissions → Define roles.**
+2. Edit the role (e.g. a custom "Invigilator" role, or **Student** if you
+   ever want to exempt students).
+3. Search for `local/examguard:bypass` and set **Allow** (exempt) or leave
+   unset (guarded).
+4. Save. You can also override it per course/activity via
+   **Permissions** inside that context.
+
+> The default student role is **not** given this capability, so by default
+> students cannot highlight, copy or paste on protected activities.
+
+### Verify it works (as a student)
+
+1. Log in as a **real student** account (a private/incognito window is the
+   easiest way to have a teacher and a student session side by side).
+2. Open a protected quiz attempt or assignment submission page and try:
+   - **right-click** → no context menu,
+   - select text + **Ctrl/Cmd+C** → nothing copied,
+   - **Ctrl/Cmd+V** into an answer box → paste blocked,
+   - **typing** into answer fields → still works normally.
+3. Open a normal page (e.g. the Dashboard) → right-click and copy work there,
+   confirming only protected activities are affected.
+
+### Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Nothing is blocked for a student | Activity's **Enable AntiCopyPaste** is **No**, or the site-wide master switch is off. Also purge caches. |
+| A teacher sees it blocking them | They lack a role with `local/examguard:bypass` in that context — grant it, or check role overrides. |
+| Change not taking effect | **Site administration → Development → Purge caches** (or `admin/cli/purge_caches.php`). On OPcache with `validate_timestamps=0`, reload PHP-FPM. |
+| Students still paste in the text editor | Make sure you are on the current version (the editor-iframe fix); update and purge caches. |
+
+---
+
 ## End-to-end: install on a brand-new Moodle
 
 These steps take a fresh Moodle site from nothing to a working, tested
@@ -106,16 +179,9 @@ git clone https://github.com/Dev-Ouma/moodle-local_examguard.git examguard
 ```
 
 **Option B — download a ZIP** from the repository, unzip it, and rename the
-resulting folder to `examguard`, so you end up with:
-
-```
-<moodleroot>/local/examguard/version.php
-<moodleroot>/local/examguard/settings.php
-<moodleroot>/local/examguard/db/hooks.php
-<moodleroot>/local/examguard/classes/hook/footer.php
-<moodleroot>/local/examguard/classes/privacy/provider.php
-<moodleroot>/local/examguard/lang/en/local_examguard.php
-```
+resulting folder to `examguard`, so the whole tree lands under
+`<moodleroot>/local/examguard/` (keep every file: `version.php`,
+`settings.php`, `lib.php`, `db/`, `classes/`, `lang/`).
 
 The directory **must** be named exactly `examguard` (the component is
 `local_examguard`).
@@ -164,8 +230,8 @@ If your PHP OPcache has `opcache.validate_timestamps=0`, also reload PHP-FPM
 Protection is **on by default** for every quiz and assignment — nothing to
 configure to get started. To change it:
 
-- **Per activity:** edit the quiz or assignment → **AntiCopyPaste → Enable Exam
-  Guard** (Yes/No) → Save.
+- **Per activity:** edit the quiz or assignment → **AntiCopyPaste → Enable
+  AntiCopyPaste** (Yes/No) → Save.
 - **Site-wide master switch:** **Site administration → Plugins → Local
   plugins → AntiCopyPaste → Enable AntiCopyPaste site-wide**. Turn this off to
   disable the plugin everywhere at once.
