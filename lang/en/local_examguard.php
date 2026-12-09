@@ -5,6 +5,8 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Exam Guard';
 
+$string['examguard:bypass'] = 'Bypass the exam guard (keep right-click, copy, paste and selection)';
+
 $string['enabled'] = 'Enable guard';
 $string['enabled_desc'] = 'When ticked, the guard runs on the selected pages for students (users without the moodle/grade:viewall capability).';
 

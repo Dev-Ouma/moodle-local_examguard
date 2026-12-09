@@ -79,9 +79,11 @@ class footer {
             return;
         }
 
-        // Admins/teachers who can grade are allowed to copy; only block students.
-        $context = $PAGE->context;
-        if ($context && has_capability('moodle/grade:viewall', $context)) {
+        // Staff with the bypass capability (teachers/managers by default) are
+        // never guarded; only students are. Fall back to the system context
+        // so a null page context cannot silently guard staff too.
+        $context = $PAGE->context ?: \context_system::instance();
+        if (has_capability('local/examguard:bypass', $context)) {
             return;
         }
 

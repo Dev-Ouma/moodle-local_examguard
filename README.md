@@ -13,6 +13,15 @@ device and browser with no app to install.
 
 ---
 
+## Who is exempt
+
+Exemption is controlled by the `local/examguard:bypass` capability, allowed
+for `editingteacher`, `teacher` and `manager` by default. To exempt (or
+guard) any other role, override that capability in
+**Site administration → Users → Permissions → Define roles**. If a page's
+context cannot be resolved, the plugin falls back to the system context, so
+staff are never accidentally guarded.
+
 ## Limitations — read this first
 
 This is a **deterrent, not exam security.** The restrictions live in the
@@ -30,8 +39,9 @@ arbitrary devices. `local_examguard` is the cross-device compromise.
 ## What it does, exactly
 
 On each guarded page type, and **only for users without the
-`moodle/grade:viewall` capability** (i.e. students — teachers, managers and
-admins are never affected), the plugin:
+`local/examguard:bypass` capability** (granted to editing teachers,
+non-editing teachers and managers by default, so students are guarded and
+staff are not), the plugin:
 
 - blocks the `contextmenu` event (right-click / long-press menu),
 - blocks the `copy`, `cut`, `paste`, `selectstart` and `dragstart` events,
