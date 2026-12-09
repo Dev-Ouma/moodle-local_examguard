@@ -154,6 +154,60 @@ To change who is exempt:
 
 ---
 
+## Check & provision from Site administration (after files are on the server)
+
+Once the `examguard` folder is in place on the server (see install steps
+below), finish and verify everything from the Moodle admin UI — no shell
+needed.
+
+### 1. Trigger the install
+
+Log in as an administrator. Moodle detects the new plugin automatically:
+
+- Go to **Site administration → Notifications**.
+- You'll see **AntiCopyPaste (local_examguard)** listed as *To be installed*.
+- Click **Upgrade Moodle database now**, then **Continue**.
+
+If the plugin does not appear, the files are in the wrong place or wrong
+owner — the folder must be exactly `.../local/examguard` (on Moodle 5.x,
+`.../public/local/examguard`) and readable by the web server user. Then
+reload the Notifications page.
+
+### 2. Confirm it is installed
+
+**Site administration → Plugins → Plugins overview.** Filter by **Local**
+and confirm **AntiCopyPaste** appears with a version (e.g. `2026120905`) and
+no "missing from disk" or "requires" error.
+
+### 3. Open its settings (master switch)
+
+**Site administration → Plugins → Local plugins → AntiCopyPaste.**
+
+- **Enable AntiCopyPaste site-wide** should be **ticked** (the default).
+- This is the only site-level control; per-activity control is done by
+  teachers in each quiz/assignment.
+- Direct URL: `<yoursite>/admin/settings.php?section=local_examguard`.
+
+### 4. Confirm the exemption capability exists
+
+**Site administration → Users → Permissions → Define roles → Student → **
+search `local/examguard:bypass`. It should be present and **not allowed** for
+Student (so students are guarded), and allowed for Editing teacher / Teacher
+/ Manager. Adjust here if you want a different exemption policy.
+
+### 5. Provision an activity (smoke test)
+
+1. In any course, edit a quiz or assignment → **Settings**.
+2. Confirm the **AntiCopyPaste** section with **Enable AntiCopyPaste**
+   (default **Yes**) and its **`?`** help popup are present.
+3. Leave it **Yes**, save.
+4. Verify as a student (see *Verify it works* above).
+
+If a setting change doesn't show, purge caches:
+**Site administration → Development → Purge all caches.**
+
+---
+
 ## End-to-end: install on a brand-new Moodle
 
 These steps take a fresh Moodle site from nothing to a working, tested
