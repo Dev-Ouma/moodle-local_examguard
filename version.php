@@ -7,7 +7,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_examguard';
-$plugin->version   = 2026120904;
+$plugin->version   = 2026120905;
 $plugin->requires  = 2022112800; // Moodle 4.1+.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.0.0';

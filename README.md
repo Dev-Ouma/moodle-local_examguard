@@ -70,13 +70,13 @@ Guarded pages, per activity:
 ## Turning it on or off
 
 The guard is controlled **per activity**, in each quiz's or assignment's
-own settings form: **Edit settings → Exam Guard → Enable Exam Guard**
+own settings form: **Edit settings → AntiCopyPaste → Enable AntiCopyPaste**
 (Yes/No). It defaults to **Yes**, so every quiz and assignment is protected
 unless a teacher switches it off.
 
 A site administrator can also disable the whole plugin at once with the
 site-wide master switch (**Site administration → Plugins → Local plugins →
-Exam Guard → Enable Exam Guard site-wide**). When that master switch is off,
+AntiCopyPaste → Enable AntiCopyPaste site-wide**). When that master switch is off,
 no activity is guarded regardless of its own setting.
 
 ---
@@ -164,10 +164,10 @@ If your PHP OPcache has `opcache.validate_timestamps=0`, also reload PHP-FPM
 Protection is **on by default** for every quiz and assignment — nothing to
 configure to get started. To change it:
 
-- **Per activity:** edit the quiz or assignment → **Exam Guard → Enable Exam
+- **Per activity:** edit the quiz or assignment → **AntiCopyPaste → Enable Exam
   Guard** (Yes/No) → Save.
 - **Site-wide master switch:** **Site administration → Plugins → Local
-  plugins → Exam Guard → Enable Exam Guard site-wide**. Turn this off to
+  plugins → AntiCopyPaste → Enable AntiCopyPaste site-wide**. Turn this off to
   disable the plugin everywhere at once.
 
 Changes take effect immediately (purge caches if you don't see them).
@@ -214,7 +214,7 @@ sudo -u www-data php admin/cli/purge_caches.php
 ## Uninstalling
 
 Go to **Site administration → Plugins → Plugins overview**, find
-**Exam Guard**, and choose **Uninstall** — then delete the
+**AntiCopyPaste**, and choose **Uninstall** — then delete the
 `local/examguard` directory when prompted.
 
 ## License
