@@ -7,7 +7,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_examguard';
-$plugin->version   = 2026120906;
-$plugin->requires  = 2022112800; // Moodle 4.1+.
+$plugin->version   = 2026121000;
+$plugin->requires  = 2024042200; // Moodle 4.4+ (uses the before_footer_html_generation hook).
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.1';
+$plugin->release   = '1.0.2';

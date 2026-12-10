@@ -7,7 +7,7 @@ client-side JavaScript injected into the page footer, so it works on every
 device and browser with no app to install.
 
 - **Plugin type / name:** `local_examguard`
-- **Moodle requirement:** 4.1 or newer (uses the
+- **Moodle requirement:** 4.4 or newer (uses the
   `\core\hook\output\before_footer_html_generation` hook)
 - **Privacy:** stores no personal data
 

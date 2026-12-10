@@ -87,17 +87,33 @@ class footer {
   // Guard one document. mode 'full' (page body) also blocks text selection and
   // extra shortcuts; mode 'clip' (rich-text editor iframe) blocks only
   // clipboard actions so students can still type, select and edit answers.
+  // Is the event inside something the student types into (answer box, input,
+  // rich-text body)? There they may still select and use Ctrl/Cmd+A to edit
+  // their own answer; only clipboard actions stay blocked.
+  var editable = function (t) {
+    if (!t || t.nodeType !== 1) { t = t && t.parentElement; }
+    if (!t) { return false; }
+    if (t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) { return true; }
+    return !!t.isContentEditable;
+  };
+
   var guardDoc = function (doc, mode) {
     if (!doc || doc.__examguard) { return; }
     doc.__examguard = 1;
     clipEvents.forEach(function (ev) { doc.addEventListener(ev, block, { capture: true }); });
     if (mode === 'full') {
-      doc.addEventListener('selectstart', block, { capture: true });
+      doc.addEventListener('selectstart', function (e) {
+        if (!editable(e.target)) { return block(e); }
+      }, { capture: true });
     }
     doc.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) { return; }
       var k = (e.key || '').toLowerCase();
-      var keys = (mode === 'full') ? ['c', 'x', 'v', 'a', 'p', 's', 'u'] : ['c', 'x', 'v'];
-      if ((e.ctrlKey || e.metaKey) && keys.indexOf(k) !== -1) { return block(e); }
+      if (['c', 'x', 'v'].indexOf(k) !== -1) { return block(e); }
+      // Page-only shortcuts: select-all, print, save, view-source. Select-all
+      // stays allowed inside answer fields so students can edit their text.
+      if (mode === 'full' && ['p', 's', 'u'].indexOf(k) !== -1) { return block(e); }
+      if (mode === 'full' && k === 'a' && !editable(e.target)) { return block(e); }
     }, { capture: true });
   };
 
